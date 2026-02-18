@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Bracket, Team, Submission } from '../types';
 import { saveSubmission } from '../services/storage';
+import { sendSubmissionToSplunk, isHecConfigured } from '../services/splunkHec';
 
 interface SubmissionFormProps {
     bracket: Bracket;
@@ -11,8 +12,10 @@ export const SubmissionForm: React.FC<SubmissionFormProps> = ({ bracket, champio
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [submitted, setSubmitted] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [hecError, setHecError] = useState<string | null>(null);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!name || !email) return;
@@ -27,14 +30,42 @@ export const SubmissionForm: React.FC<SubmissionFormProps> = ({ bracket, champio
         };
 
         saveSubmission(submission);
+
+        if (isHecConfigured()) {
+            setSubmitting(true);
+            setHecError(null);
+            const result = await sendSubmissionToSplunk(submission);
+            setSubmitting(false);
+            if (!result.ok) {
+                setHecError(result.error ?? 'Failed to send to Splunk');
+            }
+        }
+
         setSubmitted(true);
     };
 
+    if (submitting) {
+        return (
+            <div className="bg-blue-100 border border-blue-400 text-blue-800 px-4 py-3 rounded relative text-center">
+                <strong className="font-bold">Submitting…</strong>
+                <span className="block sm:inline"> Sending bracket to Splunk…</span>
+            </div>
+        );
+    }
+
     if (submitted) {
         return (
-            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative text-center">
-                <strong className="font-bold">Success!</strong>
-                <span className="block sm:inline"> Your bracket has been submitted.</span>
+            <div className="space-y-3">
+                <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative text-center">
+                    <strong className="font-bold">Success!</strong>
+                    <span className="block sm:inline"> Your bracket has been submitted.</span>
+                </div>
+                {hecError && (
+                    <div className="bg-amber-100 border border-amber-400 text-amber-800 px-4 py-3 rounded text-center text-sm">
+                        <strong className="font-bold">Saved locally.</strong>
+                        <span className="block sm:inline"> Could not send to Splunk: {hecError}</span>
+                    </div>
+                )}
             </div>
         );
     }

@@ -34,7 +34,6 @@ export const SubmissionsList: React.FC = () => {
                             <div className="flex justify-between items-start mb-4">
                                 <div>
                                     <h3 className="text-xl font-black text-white italic truncate">{submission.name}</h3>
-                                    <p className="text-neutral-500 text-[10px] font-bold uppercase tracking-widest">{submission.email}</p>
                                 </div>
                                 <div className="text-right">
                                     <span className="text-[10px] font-black text-neutral-600 bg-neutral-800 px-2 py-1 rounded uppercase tracking-[0.2em]">
