@@ -26,11 +26,25 @@ export interface Bracket {
     rounds: Round[];
 }
 
+/** Group stage standing: 1st through 4th place in a single group (e.g. World Cup group A). All optional until user picks. */
+export interface GroupStanding {
+    groupId: string;
+    first?: Team;
+    second?: Team;
+    third?: Team;
+    fourth?: Team;
+}
+
+export type TournamentKind = 'ncaa' | 'worldcup';
+
 export interface Submission {
     id: string;
+    tournament: TournamentKind;
     name: string;
     email: string;
     timestamp: number;
     winner: Team;
-    bracket: Bracket; // Store the full state of the bracket at submission time
+    bracket: Bracket;
+    /** Only for tournament === 'worldcup': group stage predictions (1st–4th per group). */
+    groupStandings?: GroupStanding[];
 }

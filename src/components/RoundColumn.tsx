@@ -9,6 +9,8 @@ interface RoundColumnProps {
     onSelectWinner: (matchupId: string, team: Team) => void;
     direction?: 'left' | 'right';
     roundNameClassName?: string;
+    /** Tighter spacing for many matchups (e.g. Round of 32). */
+    compact?: boolean;
 }
 
 export const RoundColumn: React.FC<RoundColumnProps> = ({
@@ -16,7 +18,8 @@ export const RoundColumn: React.FC<RoundColumnProps> = ({
     matchups,
     onSelectWinner,
     direction = 'left',
-    roundNameClassName
+    roundNameClassName,
+    compact = false,
 }) => {
     return (
         <div className={clsx("flex flex-col space-y-6 min-w-[14rem]", direction === 'right' && "items-end text-right")}>
@@ -29,7 +32,7 @@ export const RoundColumn: React.FC<RoundColumnProps> = ({
                     {roundName}
                 </div>
             )}
-            <div className="flex flex-col justify-around flex-grow space-y-12">
+            <div className={clsx("flex flex-col flex-grow", compact ? "space-y-2 justify-start" : "justify-around space-y-12")}>
                 {matchups.map((matchup) => (
                     <div key={matchup.id} className="flex flex-col justify-center">
                         <MatchupCard matchup={matchup} onSelectWinner={onSelectWinner} direction={direction} />

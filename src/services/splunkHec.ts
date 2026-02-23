@@ -1,8 +1,11 @@
 import type { Submission } from '../types';
 
 const HEC_ENDPOINT_PATH = '/services/collector/event';
-const SOURCETYPE = 'march_madness_bracket';
 const SOURCE = 'march-madness-2026';
+
+function getSourcetype(tournament: 'ncaa' | 'worldcup'): string {
+    return tournament === 'worldcup' ? 'worldcup_submission' : 'ncaa_submission';
+}
 
 function buildHecUrl(base: string): string {
     const normalized = base.replace(/\/$/, '');
@@ -32,12 +35,14 @@ export async function sendSubmissionToSplunk(submission: Submission): Promise<{ 
         return { ok: false, error: 'HEC not configured (missing VITE_SPLUNK_HEC_URL or VITE_SPLUNK_HEC_TOKEN)' };
     }
 
+    const tournament = submission.tournament ?? 'ncaa';
     const payload = {
         time: submission.timestamp / 1000,
-        sourcetype: SOURCETYPE,
+        sourcetype: getSourcetype(tournament),
         source: SOURCE,
         event: {
             submission_id: submission.id,
+            tournament,
             name: submission.name,
             email: submission.email,
             timestamp: submission.timestamp,
@@ -50,6 +55,7 @@ export async function sendSubmissionToSplunk(submission: Submission): Promise<{ 
                   }
                 : null,
             bracket: submission.bracket,
+            ...(submission.groupStandings && submission.groupStandings.length > 0 && { group_standings: submission.groupStandings }),
         },
     };
 

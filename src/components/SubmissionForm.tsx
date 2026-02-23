@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import type { Bracket, Team, Submission } from '../types';
+import type { Bracket, Team, Submission, TournamentKind, GroupStanding } from '../types';
 import { saveSubmission } from '../services/storage';
 import { sendSubmissionToSplunk, isHecConfigured } from '../services/splunkHec';
+import { isGroupStandingComplete } from '../data/worldCup';
 
 interface SubmissionFormProps {
+    tournament?: TournamentKind;
     bracket: Bracket;
     champion: Team;
+    groupStandings?: GroupStanding[];
 }
 
-export const SubmissionForm: React.FC<SubmissionFormProps> = ({ bracket, champion }) => {
+export const SubmissionForm: React.FC<SubmissionFormProps> = ({ tournament = 'ncaa', bracket, champion, groupStandings }) => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [submitted, setSubmitted] = useState(false);
@@ -20,13 +23,16 @@ export const SubmissionForm: React.FC<SubmissionFormProps> = ({ bracket, champio
 
         if (!name || !email) return;
 
+        const completeStandings = groupStandings?.filter(isGroupStandingComplete) ?? [];
         const submission: Submission = {
             id: crypto.randomUUID(),
+            tournament,
             name,
             email,
             timestamp: Date.now(),
             winner: champion,
-            bracket
+            bracket,
+            ...(completeStandings.length > 0 ? { groupStandings: completeStandings } : {}),
         };
 
         saveSubmission(submission);

@@ -34,6 +34,9 @@ export const SubmissionsList: React.FC = () => {
                             <div className="flex justify-between items-start mb-4">
                                 <div>
                                     <h3 className="text-xl font-black text-white italic truncate">{submission.name}</h3>
+                                    <span className={`text-[10px] font-black uppercase tracking-widest mt-1 inline-block px-2 py-0.5 rounded ${(submission.tournament ?? 'ncaa') === 'worldcup' ? 'bg-sky-900/60 text-sky-300' : 'bg-pink-900/40 text-pink-300'}`}>
+                                        {(submission.tournament ?? 'ncaa') === 'worldcup' ? 'World Cup' : 'NCAA'}
+                                    </span>
                                 </div>
                                 <div className="text-right">
                                     <span className="text-[10px] font-black text-neutral-600 bg-neutral-800 px-2 py-1 rounded uppercase tracking-[0.2em]">

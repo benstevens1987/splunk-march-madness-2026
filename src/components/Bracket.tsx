@@ -164,7 +164,7 @@ export const Bracket: React.FC = () => {
                     <p className="text-pink-500 text-sm font-black uppercase tracking-[0.5em] mt-3">Splunk Sports | 2026</p>
                 </div>
                 {champion ? (
-                    <SubmissionForm bracket={bracket} champion={champion} />
+                    <SubmissionForm tournament="ncaa" bracket={bracket} champion={champion} />
                 ) : (
                     <div className="bg-neutral-900 p-10 rounded-2xl border-2 border-neutral-800 text-center backdrop-blur-xl">
                         <p className="text-neutral-500 font-black uppercase text-sm tracking-[0.3em]">Bracket Incomplete</p>
